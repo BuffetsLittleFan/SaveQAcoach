@@ -1,0 +1,1934 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小小解题教练</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #233142;
+      --muted: #607080;
+      --line: #d7e0e8;
+      --paper: #fffdf7;
+      --blue: #2f80ed;
+      --teal: #1a9a8a;
+      --coral: #f06f4f;
+      --gold: #f3b73f;
+      --green: #78b857;
+      --shadow: 0 16px 40px rgba(35, 49, 66, .13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(243, 183, 63, .18), transparent 26rem),
+        linear-gradient(135deg, #f6fbff 0%, #fff8ed 52%, #f4fff8 100%);
+      color: var(--ink);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem clamp(1rem, 3vw, 2rem);
+      border-bottom: 1px solid rgba(35, 49, 66, .09);
+      background: rgba(255, 255, 255, .72);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      min-width: 0;
+    }
+
+    .mascot {
+      width: 2.8rem;
+      height: 2.8rem;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border: 2px solid #233142;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 4px 0 #233142;
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.4vw, 1.7rem);
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: .16rem 0 0;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.35;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .chip {
+      min-height: 2.45rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: .45rem .9rem;
+      background: #fff;
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+      white-space: nowrap;
+    }
+
+    .chip:hover { transform: translateY(-1px); }
+    .chip[aria-pressed="true"] {
+      color: #fff;
+      border-color: #233142;
+      background: #233142;
+    }
+
+    .chip.danger[aria-pressed="true"] {
+      background: var(--coral);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
+      gap: clamp(1rem, 2vw, 1.5rem);
+      padding: clamp(1rem, 3vw, 2rem);
+    }
+
+    .sidebar,
+    .stage {
+      border: 1px solid rgba(35, 49, 66, .12);
+      background: rgba(255, 255, 255, .8);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      border-radius: 8px;
+      padding: 1rem;
+      align-self: start;
+    }
+
+    .section-title {
+      margin: 0 0 .8rem;
+      font-size: 1rem;
+    }
+
+    .problem-list {
+      display: grid;
+      gap: .7rem;
+    }
+
+    .problem {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: .75rem;
+      align-items: center;
+      min-height: 4.5rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .75rem;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .problem[aria-current="true"] {
+      border-color: #233142;
+      background: #fff8df;
+      box-shadow: inset 4px 0 0 var(--gold);
+    }
+
+    .badge {
+      width: 2.25rem;
+      height: 2.25rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 800;
+    }
+
+    .problem:nth-child(2) .badge { background: var(--coral); }
+    .problem:nth-child(3) .badge { background: var(--teal); }
+
+    .problem strong {
+      display: block;
+      font-size: .98rem;
+      line-height: 1.2;
+    }
+
+    .problem span {
+      display: block;
+      margin-top: .25rem;
+      color: var(--muted);
+      font-size: .83rem;
+      line-height: 1.35;
+    }
+
+    .stage {
+      min-height: calc(100vh - 8rem);
+      border-radius: 8px;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: flex-start;
+      padding: clamp(1rem, 2.4vw, 1.5rem);
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .question h2 {
+      margin: 0;
+      font-size: clamp(1.45rem, 3.2vw, 2.6rem);
+      letter-spacing: 0;
+    }
+
+    .question p {
+      margin: .4rem 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.5;
+      max-width: 52rem;
+    }
+
+    .score {
+      flex: 0 0 auto;
+      display: grid;
+      gap: .35rem;
+      text-align: right;
+      font-weight: 700;
+      color: var(--teal);
+    }
+
+    .stars {
+      display: flex;
+      gap: .2rem;
+      justify-content: flex-end;
+      font-size: 1.2rem;
+    }
+
+    .stage-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 10px minmax(22rem, var(--hint-width, 28rem));
+      gap: clamp(.7rem, 1.4vw, 1rem);
+      padding: clamp(1rem, 2.4vw, 1.5rem);
+      align-items: start;
+    }
+
+    .visual-zone,
+    .hint-zone {
+      min-width: 0;
+    }
+
+    .visual-zone {
+      display: grid;
+      align-content: center;
+      gap: 1rem;
+      min-height: 28rem;
+      border: 2px dashed rgba(35, 49, 66, .18);
+      border-radius: 8px;
+      background: var(--paper);
+      padding: clamp(1rem, 2vw, 1.5rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .visual-zone::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(35, 49, 66, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(35, 49, 66, .035) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .visual-inner {
+      position: relative;
+      display: grid;
+      gap: 1.25rem;
+      justify-items: center;
+      align-content: center;
+      min-height: 24rem;
+    }
+
+    .equation {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: .5rem;
+      font-size: clamp(2rem, 6vw, 4.6rem);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .number-card {
+      min-width: 4.5rem;
+      min-height: 4.5rem;
+      display: grid;
+      place-items: center;
+      border: 3px solid #233142;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 .36rem 0 #233142;
+      padding: .4rem .7rem;
+    }
+
+    .number-card.active { background: #ffe8a8; }
+    .number-card.answer { background: #c8f1dd; }
+
+    .blocks {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: end;
+      gap: .8rem;
+      width: min(100%, 46rem);
+    }
+
+    .ten-stick {
+      width: 2.2rem;
+      height: 12rem;
+      display: grid;
+      grid-template-rows: repeat(10, 1fr);
+      gap: 2px;
+      padding: 3px;
+      border: 2px solid #233142;
+      border-radius: 7px;
+      background: #fff;
+      box-shadow: 0 5px 0 rgba(35, 49, 66, .8);
+    }
+
+    .ten-stick i,
+    .one-cube {
+      display: block;
+      border-radius: 4px;
+      background: var(--blue);
+    }
+
+    .one-cube {
+      width: 2.2rem;
+      height: 2.2rem;
+      border: 2px solid #233142;
+      background: var(--gold);
+      box-shadow: 0 4px 0 rgba(35, 49, 66, .75);
+    }
+
+    .group-label {
+      width: 100%;
+      text-align: center;
+      font-size: .95rem;
+      color: var(--muted);
+    }
+
+    .apple-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .55rem;
+      max-width: 33rem;
+    }
+
+    .apple {
+      width: 3.1rem;
+      height: 3.1rem;
+      display: grid;
+      place-items: center;
+      border-radius: 52% 48% 48% 52%;
+      border: 2px solid #233142;
+      background: var(--coral);
+      box-shadow: 0 5px 0 rgba(35, 49, 66, .75);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .apple.faded {
+      opacity: .26;
+      transform: scale(.92);
+    }
+
+    .pizza-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .pizza {
+      --fill: 90deg;
+      width: clamp(8rem, 25vw, 13rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 3px solid #233142;
+      background:
+        conic-gradient(var(--gold) 0 var(--fill), #fff4d4 var(--fill) 360deg);
+      box-shadow: 0 7px 0 rgba(35, 49, 66, .8);
+      position: relative;
+    }
+
+    .pizza::before,
+    .pizza::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 100%;
+      height: 3px;
+      background: rgba(35, 49, 66, .6);
+      transform-origin: left center;
+    }
+
+    .pizza::before { transform: rotate(0deg) translateX(-50%); }
+    .pizza::after { transform: rotate(90deg) translateX(-50%); }
+
+    .guide-card {
+      width: min(100%, 46rem);
+      display: grid;
+      gap: 1rem;
+      justify-items: center;
+    }
+
+    .arrow-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+      width: 100%;
+    }
+
+    .arrow-pill {
+      min-width: 4.2rem;
+      min-height: 3.2rem;
+      display: grid;
+      place-items: center;
+      border: 2px solid #233142;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 4px 0 rgba(35, 49, 66, .75);
+      padding: .45rem .7rem;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .arrow-pill.hot { background: #ffe8a8; }
+    .arrow-pill.good { background: #c8f1dd; }
+    .big-arrow {
+      color: var(--coral);
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .place-grid {
+      width: min(100%, 34rem);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(3.8rem, 1fr));
+      border: 2px solid #233142;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 5px 0 rgba(35, 49, 66, .75);
+    }
+
+    .place-grid span {
+      min-height: 3.2rem;
+      display: grid;
+      place-items: center;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: .35rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .place-grid span:nth-child(4n) { border-right: 0; }
+    .place-grid .head { background: #233142; color: #fff; }
+    .place-grid .sum { background: #c8f1dd; }
+    .place-grid .carry { background: #ffe8a8; }
+
+    .fraction-strip {
+      width: min(100%, 35rem);
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 3px;
+      padding: 4px;
+      border: 2px solid #233142;
+      border-radius: 8px;
+      background: #233142;
+      box-shadow: 0 5px 0 rgba(35, 49, 66, .75);
+    }
+
+    .fraction-strip span {
+      min-height: 4rem;
+      display: grid;
+      place-items: center;
+      background: #fff4d4;
+      font-weight: 900;
+      color: #233142;
+    }
+
+    .fraction-strip .fill-a { background: var(--gold); }
+    .fraction-strip .fill-b { background: #9edfd6; }
+    .fraction-strip .fill-answer { background: #c8f1dd; }
+
+    .shape-board {
+      width: min(100%, 36rem);
+      display: grid;
+      gap: .9rem;
+      justify-items: center;
+    }
+
+    .trapezoid {
+      width: min(100%, 23rem);
+      height: 11rem;
+      position: relative;
+      display: grid;
+      place-items: center;
+      color: #233142;
+      font-weight: 900;
+    }
+
+    .trapezoid::before {
+      content: "";
+      position: absolute;
+      inset: 1rem 2rem 1rem 4rem;
+      clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
+      background: #ffe8a8;
+      border: 3px solid #233142;
+      box-shadow: 0 6px 0 rgba(35, 49, 66, .75);
+    }
+
+    .shape-label {
+      position: absolute;
+      z-index: 1;
+      padding: .2rem .45rem;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .shape-label.top { top: .1rem; }
+    .shape-label.bottom { bottom: .05rem; }
+    .shape-label.height { right: .2rem; top: 45%; }
+
+    .balance {
+      width: min(100%, 35rem);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: .7rem;
+      align-items: end;
+    }
+
+    .pan {
+      min-height: 7rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: .45rem;
+      border: 3px solid #233142;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 5px 0 rgba(35, 49, 66, .75);
+      padding: .7rem;
+      font-weight: 900;
+    }
+
+    .fulcrum {
+      width: 3rem;
+      height: 7rem;
+      display: grid;
+      place-items: center;
+      color: var(--coral);
+      font-size: 2rem;
+      font-weight: 900;
+    }
+
+    .percent-grid {
+      width: min(100%, 24rem);
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+      padding: 4px;
+      border: 2px solid #233142;
+      border-radius: 8px;
+      background: #233142;
+      box-shadow: 0 5px 0 rgba(35, 49, 66, .75);
+    }
+
+    .percent-grid span {
+      aspect-ratio: 1;
+      background: #fff;
+      border-radius: 3px;
+    }
+
+    .percent-grid .fill { background: var(--teal); }
+
+    .hint-zone {
+      display: grid;
+      grid-template-rows: auto auto auto;
+      gap: 1rem;
+      align-content: start;
+      overflow: visible;
+    }
+
+    .resize-handle {
+      width: 10px;
+      min-height: 100%;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(#d7e0e8, #aebdca, #d7e0e8);
+      cursor: col-resize;
+      touch-action: none;
+      align-self: stretch;
+      padding: 0;
+      position: relative;
+    }
+
+    .resize-handle::after {
+      content: "⋮";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      color: #607080;
+      font-size: 1.1rem;
+    }
+
+    .speech {
+      border-radius: 8px;
+      padding: 1rem;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 24px rgba(35, 49, 66, .08);
+    }
+
+    .speech h3 {
+      margin: 0 0 .55rem;
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+    }
+
+    .speech p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .answer-box {
+      width: min(100%, 30rem);
+      display: none;
+      gap: .7rem;
+      justify-self: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: .9rem;
+      box-shadow: 0 10px 24px rgba(35, 49, 66, .08);
+    }
+
+    .answer-box.show {
+      display: grid;
+    }
+
+    .answer-box label {
+      font-weight: 800;
+    }
+
+    .answer-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: .6rem;
+    }
+
+    .answer-row input {
+      min-width: 0;
+      min-height: 3rem;
+      border: 2px solid #233142;
+      border-radius: 8px;
+      padding: .45rem .75rem;
+      font: inherit;
+      font-size: 1.1rem;
+      background: #fffdf7;
+    }
+
+    .answer-row button {
+      min-height: 3rem;
+      border: 2px solid #233142;
+      border-radius: 999px;
+      padding: .45rem 1rem;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .answer-feedback {
+      min-height: 1.55rem;
+      margin: 0;
+      color: var(--muted);
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .answer-feedback.good {
+      color: var(--teal);
+    }
+
+    .answer-feedback.try {
+      color: var(--coral);
+    }
+
+    .teacher-board {
+      display: grid;
+      gap: .8rem;
+      align-content: start;
+      border-radius: 8px;
+      background: #233142;
+      color: #fff;
+      padding: 1rem;
+      min-height: 13rem;
+    }
+
+    .teacher-board strong {
+      font-size: .95rem;
+      color: #a9f4dd;
+    }
+
+    .mini-steps {
+      display: grid;
+      gap: .55rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .mini-steps li {
+      display: grid;
+      grid-template-columns: 1.7rem 1fr;
+      gap: .55rem;
+      align-items: start;
+      color: rgba(255, 255, 255, .72);
+      line-height: 1.45;
+      font-size: .95rem;
+    }
+
+    .camera-panel {
+      display: none;
+      gap: .75rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: .85rem;
+      box-shadow: 0 10px 24px rgba(35, 49, 66, .08);
+    }
+
+    .camera-panel.open {
+      display: grid;
+    }
+
+    .camera-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+
+    .camera-head strong {
+      font-size: .98rem;
+    }
+
+    .camera-actions {
+      display: flex;
+      gap: .45rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .small-btn {
+      min-height: 2.15rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f8fbff;
+      padding: .35rem .75rem;
+      cursor: pointer;
+      font-size: .9rem;
+      white-space: nowrap;
+    }
+
+    .camera-view {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border: 2px solid #233142;
+      border-radius: 8px;
+      background: #17202b;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .camera-view video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #17202b;
+    }
+
+    .camera-placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      color: rgba(255, 255, 255, .82);
+      text-align: center;
+      line-height: 1.55;
+      background: repeating-linear-gradient(135deg, #17202b, #17202b 12px, #1d2a38 12px, #1d2a38 24px);
+    }
+
+    .camera-status {
+      min-height: 1.35rem;
+      margin: 0;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.45;
+    }
+
+    .mini-steps li.current {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .dot {
+      width: 1.45rem;
+      height: 1.45rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .16);
+      color: #fff;
+      font-size: .8rem;
+    }
+
+    .mini-steps li.current .dot {
+      color: #233142;
+      background: var(--gold);
+    }
+
+    .stage-actions {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem clamp(1rem, 2.4vw, 1.5rem);
+      background: #fff;
+      border-top: 1px solid var(--line);
+    }
+
+    .icon-button {
+      width: 3.1rem;
+      height: 3.1rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: #fff;
+      cursor: pointer;
+      font-size: 1.3rem;
+    }
+
+    .icon-button:disabled {
+      opacity: .36;
+      cursor: not-allowed;
+    }
+
+    .progress {
+      display: flex;
+      justify-content: center;
+      gap: .5rem;
+      min-width: 0;
+    }
+
+    .progress button {
+      width: .85rem;
+      height: .85rem;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #c7d1dc;
+      cursor: pointer;
+    }
+
+    .progress button[aria-current="true"] {
+      width: 2.1rem;
+      border-radius: 999px;
+      background: var(--teal);
+    }
+
+    .next {
+      min-height: 3.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      border: 2px solid #233142;
+      border-radius: 999px;
+      padding: .65rem 1.1rem .65rem 1.35rem;
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 5px 0 #233142;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .next.done {
+      background: var(--coral);
+    }
+
+    .next:disabled {
+      opacity: .48;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: translateY(5px);
+    }
+
+    .arrow {
+      width: 1.8rem;
+      height: 1.8rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .28);
+      line-height: 1;
+    }
+
+    .celebrate {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(255, 255, 255, .58);
+      z-index: 10;
+      padding: 1rem;
+    }
+
+    .celebrate.show { display: grid; }
+
+    .celebrate-panel {
+      width: min(29rem, 100%);
+      border: 3px solid #233142;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 10px 0 #233142, var(--shadow);
+      padding: 1.4rem;
+      text-align: center;
+    }
+
+    .celebrate-panel h2 {
+      margin: 0 0 .4rem;
+      font-size: 2rem;
+    }
+
+    .celebrate-panel p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+
+      .camera-actions {
+        justify-content: flex-start;
+      }
+
+      main,
+      .stage-body {
+        grid-template-columns: 1fr;
+      }
+
+      .resize-handle {
+        display: none;
+      }
+
+      .stage {
+        min-height: auto;
+      }
+
+      .sidebar {
+        order: 2;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .stage-top,
+      .stage-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-top {
+        flex-direction: column;
+      }
+
+      .score {
+        text-align: left;
+      }
+
+      .stars {
+        justify-content: flex-start;
+      }
+
+      .stage-actions {
+        gap: .75rem;
+      }
+
+      .progress {
+        order: -1;
+      }
+
+      .next {
+        width: 100%;
+      }
+
+      .visual-zone {
+        min-height: 22rem;
+      }
+
+      .visual-inner {
+        min-height: 18rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="mascot" aria-hidden="true">✦</div>
+        <div>
+          <h1>小小解题教练</h1>
+          <p class="subtitle">把题目拆成看得见的小步骤，点一下就继续。</p>
+        </div>
+      </div>
+      <div class="toolbar" aria-label="学习模式">
+        <button class="chip" id="speakBtn" type="button" aria-pressed="false">朗读</button>
+        <button class="chip" id="cameraBtn" type="button" aria-pressed="false">摄像头</button>
+      </div>
+    </header>
+
+    <main>
+      <aside class="sidebar" aria-label="题目列表">
+        <h2 class="section-title">选择题目</h2>
+        <div class="problem-list" id="problemList"></div>
+      </aside>
+
+      <section class="stage" aria-live="polite">
+        <div class="stage-top">
+          <div class="question">
+            <h2 id="problemTitle"></h2>
+            <p id="problemIntro"></p>
+          </div>
+          <div class="score" aria-label="学习奖励">
+            <div>完成星星</div>
+            <div class="stars" id="stars"></div>
+          </div>
+        </div>
+
+        <div class="stage-body">
+          <div class="visual-zone" id="visualZone">
+            <div class="visual-inner" id="visual"></div>
+            <form class="answer-box" id="answerBox">
+              <label for="answerInput">写出答案</label>
+              <div class="answer-row">
+                <input id="answerInput" type="text" inputmode="decimal" autocomplete="off" placeholder="在这里输入答案">
+                <button id="checkAnswerBtn" type="submit">判断</button>
+              </div>
+              <p class="answer-feedback" id="answerFeedback"></p>
+            </form>
+          </div>
+
+          <button class="resize-handle" id="resizeHandle" type="button" aria-label="拖动调整右侧引导区宽度"></button>
+
+          <div class="hint-zone">
+            <article class="speech">
+              <h3 id="stepTitle"></h3>
+              <p id="stepText"></p>
+            </article>
+
+            <div class="teacher-board">
+              <strong>解题路线</strong>
+              <ol class="mini-steps" id="miniSteps"></ol>
+            </div>
+
+            <section class="camera-panel" id="cameraPanel" aria-label="摄像头观察区">
+              <div class="camera-head">
+                <strong>练习本观察区</strong>
+                <div class="camera-actions">
+                  <button class="small-btn" id="switchCameraBtn" type="button">切换镜头</button>
+                  <button class="small-btn" id="closeCameraBtn" type="button">关闭</button>
+                </div>
+              </div>
+              <div class="camera-view">
+                <video id="cameraVideo" playsinline muted autoplay></video>
+                <div class="camera-placeholder" id="cameraPlaceholder">点击“摄像头”后，在浏览器弹窗里允许访问。</div>
+              </div>
+              <p class="camera-status" id="cameraStatus">适合拍练习本、草稿纸或实物教具。</p>
+            </section>
+          </div>
+        </div>
+
+        <div class="stage-actions">
+          <button class="icon-button" id="prevBtn" type="button" aria-label="上一步">←</button>
+          <div class="progress" id="progress" aria-label="步骤进度"></div>
+          <button class="next" id="nextBtn" type="button">
+            <span id="nextText">下一步</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="celebrate" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+    <div class="celebrate-panel">
+      <h2 id="celebrateTitle">做得好！</h2>
+      <p id="celebrateText">你已经把这道题一步一步解出来了。</p>
+      <button class="next done" id="closeCelebrate" type="button">
+        <span>继续练习</span>
+        <span class="arrow" aria-hidden="true">✓</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const problems = [
+      {
+        title: "27 + 15 = ?",
+        intro: "用十根棒和小方块，看懂进位加法。",
+        short: "进位加法",
+        tag: "加",
+        answer: "42",
+        steps: [
+          {
+            title: "先看两个数",
+            text: "27 是 2 根十棒和 7 个小方块；15 是 1 根十棒和 5 个小方块。",
+            visual: () => equation("27", "+", "15", "?", [0, 2])
+          },
+          {
+            title: "先把个位合起来",
+            text: "7 个小方块加 5 个小方块，一共有 12 个小方块。",
+            visual: () => blocks(0, 12, "个位：7 + 5 = 12")
+          },
+          {
+            title: "10 个小方块换 1 根十棒",
+            text: "12 个里面拿出 10 个，换成 1 根十棒，还剩 2 个小方块。",
+            visual: () => blocks(1, 2, "换一换：12 个一 = 1 个十 + 2 个一")
+          },
+          {
+            title: "再数十位",
+            text: "原来有 2 根十棒和 1 根十棒，再加换来的 1 根，一共 4 根十棒。",
+            visual: () => blocks(4, 2, "十位：2 + 1 + 1 = 4")
+          },
+          {
+            title: "写出答案",
+            text: "4 个十和 2 个一，就是 42。",
+            visual: () => equation("27", "+", "15", "42", [3])
+          }
+        ]
+      },
+      {
+        title: "14 - 6 = ?",
+        intro: "用小果子拿走一部分，看懂减法。",
+        short: "拿走减法",
+        tag: "减",
+        answer: "8",
+        steps: [
+          {
+            title: "摆出 14 个",
+            text: "先把 14 个果子全部摆出来，知道我们从哪里开始。",
+            visual: () => apples(14, 0, "一共有 14 个")
+          },
+          {
+            title: "圈出要拿走的 6 个",
+            text: "减 6，就是从 14 个里面拿走 6 个。",
+            visual: () => apples(14, 6, "准备拿走 6 个")
+          },
+          {
+            title: "数剩下的",
+            text: "被拿走的不用数，数还亮着的果子：还剩 8 个。",
+            visual: () => apples(14, 6, "剩下 8 个")
+          },
+          {
+            title: "写出答案",
+            text: "14 减 6 等于 8。",
+            visual: () => equation("14", "-", "6", "8", [3])
+          }
+        ]
+      },
+      {
+        title: "1/4 + 2/4 = ?",
+        intro: "用披萨片看懂同分母分数相加。",
+        short: "分数可视化",
+        tag: "分",
+        answer: "3/4",
+        steps: [
+          {
+            title: "分母一样",
+            text: "两个分数的下面都是 4，表示每个圆都分成 4 份。",
+            visual: () => pizzas([90, 180], "每个圆都分成 4 份")
+          },
+          {
+            title: "只加上面的份数",
+            text: "1 份加 2 份，一共是 3 份。",
+            visual: () => pizzas([270], "1 份 + 2 份 = 3 份")
+          },
+          {
+            title: "分母保持 4",
+            text: "因为每份的大小没有变，下面还是 4。",
+            visual: () => equation("1/4", "+", "2/4", "3/4", [3])
+          }
+        ]
+      }
+    ];
+
+    const gradeFiveProblemData = [
+      ["8.4 + 3.75 = ?", "小数加法", "小", "12.15", "把小数点对齐，相同数位相加。", "8.40 + 3.75 = 12.15"],
+      ["15 - 6.8 = ?", "小数减法", "小", "8.2", "把 15 写成 15.0，再对齐小数点相减。", "15.0 - 6.8 = 8.2"],
+      ["2.4 × 3 = ?", "小数乘法", "小", "7.2", "先算 24 × 3 = 72，再把小数点放回去。", "2.4 × 3 = 7.2"],
+      ["6.3 ÷ 0.9 = ?", "小数除法", "小", "7", "被除数和除数同时扩大 10 倍，变成 63 ÷ 9。", "63 ÷ 9 = 7"],
+      ["0.75 + 1.6 = ?", "小数加法", "小", "2.35", "把 1.6 看成 1.60，再对齐相加。", "0.75 + 1.60 = 2.35"],
+      ["9.2 - 3.48 = ?", "小数减法", "小", "5.72", "把 9.2 看成 9.20，再从百分位开始减。", "9.20 - 3.48 = 5.72"],
+      ["4.6 × 5 = ?", "小数乘法", "小", "23", "先算 46 × 5 = 230，一位小数变回 23.0。", "4.6 × 5 = 23"],
+      ["12.5 ÷ 2.5 = ?", "小数除法", "小", "5", "同时扩大 10 倍，变成 125 ÷ 25。", "125 ÷ 25 = 5"],
+      ["3/8 + 2/8 = ?", "分数加法", "分", "5/8", "分母相同，只把分子相加，分母不变。", "3 + 2 = 5，分母仍是 8"],
+      ["7/10 - 3/10 = ?", "分数减法", "分", "2/5", "先算 7/10 - 3/10 = 4/10，再约分。", "4/10 = 2/5"],
+      ["1/4 + 3/8 = ?", "异分母加法", "分", "5/8", "把 1/4 化成 2/8，再相加。", "2/8 + 3/8 = 5/8"],
+      ["5/6 - 1/3 = ?", "异分母减法", "分", "1/2", "把 1/3 化成 2/6，再相减。", "5/6 - 2/6 = 3/6 = 1/2"],
+      ["2/5 × 10 = ?", "分数乘整数", "分", "4", "先用 10 乘分子，再和分母约分。", "20/5 = 4"],
+      ["3/4 的 20 是多少？", "求一个数的几分之几", "分", "15", "求 20 的 3/4，就是 20 ÷ 4 × 3。", "20 ÷ 4 × 3 = 15"],
+      ["0.6 化成分数是多少？", "小数化分数", "分", "3/5", "0.6 是 6/10，约分后是 3/5。", "6/10 = 3/5"],
+      ["5/8 化成小数是多少？", "分数化小数", "分", "0.625", "分数化小数，用分子除以分母。", "5 ÷ 8 = 0.625"],
+      ["长 8 cm、宽 5 cm 的长方形面积是多少？", "面积", "形", "40", "长方形面积 = 长 × 宽。", "8 × 5 = 40"],
+      ["边长 6 m 的正方形周长是多少？", "周长", "形", "24", "正方形周长 = 边长 × 4。", "6 × 4 = 24"],
+      ["底 10 cm、高 7 cm 的三角形面积是多少？", "三角形面积", "形", "35", "三角形面积 = 底 × 高 ÷ 2。", "10 × 7 ÷ 2 = 35"],
+      ["上底 6 cm、下底 10 cm、高 4 cm 的梯形面积是多少？", "梯形面积", "形", "32", "梯形面积 = (上底 + 下底) × 高 ÷ 2。", "(6 + 10) × 4 ÷ 2 = 32"],
+      ["平行四边形底 9 cm、高 5 cm，面积是多少？", "平行四边形面积", "形", "45", "平行四边形面积 = 底 × 高。", "9 × 5 = 45"],
+      ["长方形面积 63 cm²，长 9 cm，宽是多少？", "面积反推", "形", "7", "宽 = 面积 ÷ 长。", "63 ÷ 9 = 7"],
+      ["一个正方形面积 49 m²，边长是多少？", "正方形面积", "形", "7", "哪个数乘自己等于 49？", "7 × 7 = 49"],
+      ["三角形面积 48 cm²，底 12 cm，高是多少？", "三角形面积反推", "形", "8", "高 = 面积 × 2 ÷ 底。", "48 × 2 ÷ 12 = 8"],
+      ["3.5 m = 多少 cm？", "单位换算", "换", "350", "1 m = 100 cm，米换厘米要乘 100。", "3.5 × 100 = 350"],
+      ["4200 g = 多少 kg？", "单位换算", "换", "4.2", "1000 g = 1 kg，克换千克要除以 1000。", "4200 ÷ 1000 = 4.2"],
+      ["2.75 L = 多少 mL？", "单位换算", "换", "2750", "1 L = 1000 mL，升换毫升要乘 1000。", "2.75 × 1000 = 2750"],
+      ["0.08 km = 多少 m？", "单位换算", "换", "80", "1 km = 1000 m，千米换米要乘 1000。", "0.08 × 1000 = 80"],
+      ["1.2 公顷 = 多少平方米？", "面积单位", "换", "12000", "1 公顷 = 10000 平方米。", "1.2 × 10000 = 12000"],
+      ["36 分钟 = 多少小时？", "时间换算", "换", "0.6", "1 小时 = 60 分钟，分钟换小时要除以 60。", "36 ÷ 60 = 0.6"],
+      ["x + 18 = 45，x = ?", "简单方程", "方", "27", "等式两边同时减 18。", "x = 45 - 18 = 27"],
+      ["3x = 48，x = ?", "简单方程", "方", "16", "等式两边同时除以 3。", "x = 48 ÷ 3 = 16"],
+      ["x ÷ 4 = 7.5，x = ?", "简单方程", "方", "30", "等式两边同时乘 4。", "x = 7.5 × 4 = 30"],
+      ["2x + 6 = 30，x = ?", "两步方程", "方", "12", "先减 6，再除以 2。", "2x = 24，x = 12"],
+      ["5x - 8 = 37，x = ?", "两步方程", "方", "9", "先加 8，再除以 5。", "5x = 45，x = 9"],
+      ["4(x + 3) = 28，x = ?", "括号方程", "方", "4", "先两边除以 4，再减 3。", "x + 3 = 7，x = 4"],
+      ["每本练习本 2.5 元，买 6 本要多少元？", "小数应用题", "用", "15", "总价 = 单价 × 数量。", "2.5 × 6 = 15"],
+      ["一根绳子 12 m，用去 3/4，还剩多少 m？", "分数应用题", "用", "3", "先算用去 12 × 3/4 = 9 m，再用 12 - 9。", "12 - 9 = 3"],
+      ["每小时走 4.8 km，2.5 小时走多少 km？", "路程问题", "用", "12", "路程 = 速度 × 时间。", "4.8 × 2.5 = 12"],
+      ["一箱苹果 18 kg，卖出 2/3，还剩多少 kg？", "分数应用题", "用", "6", "卖出 18 × 2/3 = 12 kg，还剩 18 - 12。", "18 - 12 = 6"],
+      ["班级有 45 人，女生占 2/5，女生有多少人？", "比例理解", "用", "18", "45 的 2/5 是 45 ÷ 5 × 2。", "45 ÷ 5 × 2 = 18"],
+      ["一本书 120 页，已经读了 35%，读了多少页？", "百分数", "百", "42", "35% = 0.35，用 120 × 0.35。", "120 × 0.35 = 42"],
+      ["80 的 25% 是多少？", "百分数", "百", "20", "25% 就是 1/4，80 的四分之一是 20。", "80 × 25% = 20"],
+      ["原价 60 元，打八折后是多少元？", "折扣", "百", "48", "八折就是原价的 80%。", "60 × 0.8 = 48"],
+      ["50 增加 20% 后是多少？", "百分数变化", "百", "60", "增加 20% 就是乘 1.2。", "50 × 1.2 = 60"],
+      ["一个数的 40% 是 18，这个数是多少？", "百分数反推", "百", "45", "单位 1 未知，用 18 ÷ 40%。", "18 ÷ 0.4 = 45"],
+      ["平均数：8、12、15、17 的平均数是多少？", "平均数", "统", "13", "平均数 = 总和 ÷ 个数。", "(8 + 12 + 15 + 17) ÷ 4 = 13"],
+      ["数据 3、5、5、7、10 的中位数是多少？", "中位数", "统", "5", "已经从小到大排列，中间的数就是中位数。", "第 3 个数是 5"],
+      ["一个长方体长 5 cm、宽 4 cm、高 3 cm，体积是多少？", "体积", "体", "60", "长方体体积 = 长 × 宽 × 高。", "5 × 4 × 3 = 60"],
+      ["一个正方体棱长 4 cm，体积是多少？", "体积", "体", "64", "正方体体积 = 棱长 × 棱长 × 棱长。", "4 × 4 × 4 = 64"]
+    ];
+
+    function buildGradeFiveProblems() {
+      return gradeFiveProblemData.map(([title, short, tag, answer, idea, process]) => ({
+        title,
+        intro: "先自己尝试解答；如果答错，再跟着右侧可视化引导一步一步想。",
+        short,
+        tag,
+        answer,
+        aliases: answer.includes("/") ? [answer, answer.replace("/", "／")] : [answer],
+        steps: [
+          {
+            title: "先自己试一试",
+            text: "先不要看提示，试着在左侧写出答案。答错后，引导步骤会自动出现。",
+            locked: false,
+            visual: () => conceptVisual(tag, title)
+          },
+          {
+            title: "找方法",
+            text: idea,
+            locked: true,
+            visual: () => methodVisual(tag, short)
+          },
+          {
+            title: "分步计算",
+            text: process,
+            locked: true,
+            visual: () => equation(process, "", "", "?", [0])
+          },
+          {
+            title: "再试一次",
+            text: "看完引导后，再在左侧填一次答案。分数可以写成 5/8，小数直接写数字。",
+            locked: true,
+            visual: () => equation(title.replace(" = ?", ""), "=", "", "?", [3])
+          }
+        ]
+      }));
+    }
+
+    function decimalPlaceGrid() {
+      return `<div class="guide-card">
+        <div class="place-grid" aria-label="小数位值表">
+          <span class="head">个位</span><span class="head">十分位</span><span class="head">百分位</span><span class="head">看这里</span>
+          <span>8</span><span>4</span><span class="carry">0</span><span>8.40</span>
+          <span>3</span><span>7</span><span>5</span><span>3.75</span>
+          <span class="sum">12</span><span class="sum">1</span><span class="sum">5</span><span class="sum">12.15</span>
+        </div>
+        <div class="arrow-flow">
+          <span class="arrow-pill hot">8.4</span><span class="big-arrow">→</span><span class="arrow-pill">补 0</span><span class="big-arrow">→</span><span class="arrow-pill good">8.40</span>
+        </div>
+      </div>`;
+    }
+
+    function decimalCarryFlow() {
+      return `<div class="guide-card">
+        <div class="arrow-flow">
+          <span class="arrow-pill hot">0 + 5<br>百分位</span><span class="big-arrow">→</span><span class="arrow-pill good">5</span>
+          <span class="arrow-pill hot">4 + 7<br>十分位</span><span class="big-arrow">→</span><span class="arrow-pill">11</span><span class="big-arrow">→</span><span class="arrow-pill good">写 1，进 1</span>
+          <span class="arrow-pill hot">8 + 3 + 1</span><span class="big-arrow">→</span><span class="arrow-pill good">12</span>
+        </div>
+        <p class="group-label">箭头从右往左走，最后得到 12.15。</p>
+      </div>`;
+    }
+
+    function fractionConvertVisual() {
+      return `<div class="guide-card">
+        <div class="arrow-flow">
+          <span class="arrow-pill hot">1/4</span><span class="big-arrow">×2</span><span class="arrow-pill good">2/8</span>
+          <span class="arrow-pill hot">3/8</span><span class="big-arrow">不变</span><span class="arrow-pill good">3/8</span>
+        </div>
+        <div class="fraction-strip">${Array.from({ length: 8 }, (_, i) => `<span class="${i < 2 ? "fill-a" : ""}">${i < 2 ? "1/4" : ""}</span>`).join("")}</div>
+        <p class="group-label">把 1/4 切成 8 份中的 2 份。</p>
+      </div>`;
+    }
+
+    function fractionAddVisual() {
+      return `<div class="guide-card">
+        <div class="fraction-strip">${Array.from({ length: 8 }, (_, i) => `<span class="${i < 2 ? "fill-a" : i < 5 ? "fill-b" : ""}">${i < 5 ? "✓" : ""}</span>`).join("")}</div>
+        <div class="arrow-flow">
+          <span class="arrow-pill hot">2 份</span><span class="big-arrow">+</span><span class="arrow-pill hot">3 份</span><span class="big-arrow">→</span><span class="arrow-pill good">5/8</span>
+        </div>
+      </div>`;
+    }
+
+    function trapezoidVisual() {
+      return `<div class="shape-board">
+        <div class="trapezoid">
+          <span class="shape-label top">上底 6</span>
+          <span class="shape-label bottom">下底 10</span>
+          <span class="shape-label height">高 4</span>
+        </div>
+        <div class="arrow-flow">
+          <span class="arrow-pill hot">上底 6</span><span class="big-arrow">+</span><span class="arrow-pill hot">下底 10</span><span class="big-arrow">→</span><span class="arrow-pill good">16</span>
+        </div>
+      </div>`;
+    }
+
+    function trapezoidAreaVisual() {
+      return `<div class="guide-card">
+        <div class="arrow-flow">
+          <span class="arrow-pill hot">两条底合起来<br>16</span><span class="big-arrow">×</span><span class="arrow-pill hot">高 4</span><span class="big-arrow">→</span><span class="arrow-pill">64</span><span class="big-arrow">÷2</span><span class="arrow-pill good">32</span>
+        </div>
+        <p class="group-label">两个一样的梯形能拼成一个平行四边形，所以最后要除以 2。</p>
+      </div>`;
+    }
+
+    function balanceRemoveVisual() {
+      return `<div class="guide-card">
+        <div class="balance">
+          <div class="pan"><span class="arrow-pill hot">2x</span><span class="arrow-pill">+6</span></div>
+          <div class="fulcrum">=</div>
+          <div class="pan"><span class="arrow-pill good">30</span></div>
+        </div>
+        <div class="arrow-flow">
+          <span class="arrow-pill hot">两边都拿走 6</span><span class="big-arrow">→</span><span class="arrow-pill good">2x = 24</span>
+        </div>
+      </div>`;
+    }
+
+    function balanceDivideVisual() {
+      return `<div class="guide-card">
+        <div class="balance">
+          <div class="pan"><span class="arrow-pill hot">x</span><span class="arrow-pill hot">x</span></div>
+          <div class="fulcrum">=</div>
+          <div class="pan"><span class="arrow-pill good">12</span><span class="arrow-pill good">12</span></div>
+        </div>
+        <div class="arrow-flow">
+          <span class="arrow-pill">24 分成 2 份</span><span class="big-arrow">→</span><span class="arrow-pill good">x = 12</span>
+        </div>
+      </div>`;
+    }
+
+    function percentGridVisual() {
+      return `<div class="guide-card">
+        <div class="percent-grid">${Array.from({ length: 100 }, (_, i) => `<span class="${i < 25 ? "fill" : ""}"></span>`).join("")}</div>
+        <div class="arrow-flow">
+          <span class="arrow-pill hot">25%</span><span class="big-arrow">=</span><span class="arrow-pill good">100 格中的 25 格</span>
+        </div>
+      </div>`;
+    }
+
+    function percentQuarterVisual() {
+      return `<div class="guide-card">
+        <div class="arrow-flow">
+          <span class="arrow-pill hot">80</span><span class="big-arrow">平均分成 4 份</span>
+          <span class="arrow-pill">20</span><span class="arrow-pill">20</span><span class="arrow-pill">20</span><span class="arrow-pill">20</span>
+          <span class="big-arrow">→</span><span class="arrow-pill good">取 1 份 = 20</span>
+        </div>
+      </div>`;
+    }
+
+    const visualProblems = [
+      {
+        title: "8.4 + 3.75 = ?",
+        intro: "先自己尝试解答；如果答错，再跟着图形和箭头一步一步想。",
+        short: "小数加法",
+        tag: "小",
+        answer: "12.15",
+        aliases: ["12.15"],
+        steps: [
+          { title: "先自己试一试", text: "先独立写答案。答错后，再看图形引导。", visual: () => conceptVisual("小", "8.4 + 3.75") },
+          { title: "把数放进位值格", text: "看图：8.4 先补成 8.40，这样每一列都有对应位置。", visual: decimalPlaceGrid },
+          { title: "跟着箭头从右往左加", text: "看箭头：百分位、十分位、个位依次合起来。", visual: decimalCarryFlow },
+          { title: "再试一次", text: "看完位值格和箭头后，再输入答案。", visual: () => equation("8.4 + 3.75", "=", "", "?", [3]) }
+        ]
+      },
+      {
+        title: "1/4 + 3/8 = ?",
+        intro: "先自己尝试解答；如果答错，再用等分条看懂分数相加。",
+        short: "异分母加法",
+        tag: "分",
+        answer: "5/8",
+        aliases: ["5/8", "0.625"],
+        steps: [
+          { title: "先自己试一试", text: "先独立写答案。答错后，再看分数条。", visual: () => conceptVisual("分", "1/4 + 3/8") },
+          { title: "先切成同样大小", text: "看图：1/4 可以变成 8 份中的 2 份。", visual: fractionConvertVisual },
+          { title: "把涂色份数合起来", text: "看颜色：黄色 2 份，加蓝色 3 份，一共 5 份。", visual: fractionAddVisual },
+          { title: "再试一次", text: "分母是 8，涂色一共 5 份。再输入答案。", visual: () => equation("2/8 + 3/8", "=", "", "?", [0]) }
+        ]
+      },
+      {
+        title: "上底 6 cm、下底 10 cm、高 4 cm 的梯形面积是多少？",
+        intro: "先自己尝试解答；如果答错，再看梯形如何拼成平行四边形。",
+        short: "梯形面积",
+        tag: "形",
+        answer: "32",
+        aliases: ["32", "32cm²", "32平方厘米"],
+        steps: [
+          { title: "先自己试一试", text: "先独立写答案。答错后，再看图形引导。", visual: () => conceptVisual("形", "梯形面积") },
+          { title: "先看三条关键边", text: "看图：上底、下底和高已经标出来。", visual: trapezoidVisual },
+          { title: "两个梯形拼一拼", text: "看箭头：两条底合起来，再乘高，得到两个梯形的面积。", visual: trapezoidAreaVisual },
+          { title: "再试一次", text: "一个梯形是拼成图形的一半。再输入答案。", visual: () => equation("(6 + 10) × 4 ÷ 2", "=", "", "?", [0]) }
+        ]
+      },
+      {
+        title: "2x + 6 = 30，x = ?",
+        intro: "先自己尝试解答；如果答错，再用天平图看等式变化。",
+        short: "两步方程",
+        tag: "方",
+        answer: "12",
+        aliases: ["12"],
+        steps: [
+          { title: "先自己试一试", text: "先独立写答案。答错后，再看天平图。", visual: () => conceptVisual("方", "2x + 6 = 30") },
+          { title: "天平两边同时拿走 6", text: "看天平：左边拿走 +6，右边也拿走 6，天平才平。", visual: balanceRemoveVisual },
+          { title: "把 2 个 x 平均分", text: "看图：2 个 x 对应 24，把 24 平均分给 2 个 x。", visual: balanceDivideVisual },
+          { title: "再试一次", text: "每个 x 是多少？再输入答案。", visual: () => equation("2x = 24", "→", "x", "?", [2, 3]) }
+        ]
+      },
+      {
+        title: "80 的 25% 是多少？",
+        intro: "先自己尝试解答；如果答错，再用 100 格和分组图看百分数。",
+        short: "百分数",
+        tag: "百",
+        answer: "20",
+        aliases: ["20"],
+        steps: [
+          { title: "先自己试一试", text: "先独立写答案。答错后，再看百分数图。", visual: () => conceptVisual("百", "80 的 25%") },
+          { title: "把 25% 看成 100 格里的 25 格", text: "看图：涂色 25 格，就是四分之一。", visual: percentGridVisual },
+          { title: "把 80 平均分成 4 份", text: "看箭头：25% 等于取四份中的一份。", visual: percentQuarterVisual },
+          { title: "再试一次", text: "80 的四分之一是多少？再输入答案。", visual: () => equation("80 ÷ 4", "=", "", "?", [0]) }
+        ]
+      }
+    ];
+
+    problems.splice(0, problems.length, ...visualProblems);
+
+    const state = {
+      problem: 0,
+      step: 0,
+      completed: new Set(),
+      speaking: false,
+      answerChecked: false,
+      guided: false,
+      cameraOpen: false,
+      cameraFacing: "environment",
+      cameraStream: null
+    };
+
+    const problemList = document.querySelector("#problemList");
+    const problemTitle = document.querySelector("#problemTitle");
+    const problemIntro = document.querySelector("#problemIntro");
+    const visual = document.querySelector("#visual");
+    const stepTitle = document.querySelector("#stepTitle");
+    const stepText = document.querySelector("#stepText");
+    const miniSteps = document.querySelector("#miniSteps");
+    const progress = document.querySelector("#progress");
+    const prevBtn = document.querySelector("#prevBtn");
+    const nextBtn = document.querySelector("#nextBtn");
+    const nextText = document.querySelector("#nextText");
+    const answerBox = document.querySelector("#answerBox");
+    const answerInput = document.querySelector("#answerInput");
+    const answerFeedback = document.querySelector("#answerFeedback");
+    const resizeHandle = document.querySelector("#resizeHandle");
+    const stars = document.querySelector("#stars");
+    const speakBtn = document.querySelector("#speakBtn");
+    const cameraBtn = document.querySelector("#cameraBtn");
+    const cameraPanel = document.querySelector("#cameraPanel");
+    const cameraVideo = document.querySelector("#cameraVideo");
+    const cameraPlaceholder = document.querySelector("#cameraPlaceholder");
+    const cameraStatus = document.querySelector("#cameraStatus");
+    const switchCameraBtn = document.querySelector("#switchCameraBtn");
+    const closeCameraBtn = document.querySelector("#closeCameraBtn");
+    const celebrate = document.querySelector("#celebrate");
+    const closeCelebrate = document.querySelector("#closeCelebrate");
+    const celebrateText = document.querySelector("#celebrateText");
+
+    function equation(a, op, b, result, activeIndexes = []) {
+      const parts = [a, op, b, "=", result];
+      return `<div class="equation">${parts.map((part, index) => {
+        const cls = index === 4 && result !== "?" ? "number-card answer" : "number-card";
+        const active = activeIndexes.includes(index) ? " active" : "";
+        const isSymbol = ["+", "-", "="].includes(part);
+        return isSymbol ? `<span>${part}</span>` : `<span class="${cls}${active}">${part}</span>`;
+      }).join("")}</div>`;
+    }
+
+    function tenStick() {
+      return `<span class="ten-stick" aria-label="十棒">${Array.from({ length: 10 }, () => "<i></i>").join("")}</span>`;
+    }
+
+    function blocks(tens, ones, label) {
+      const tensHtml = Array.from({ length: tens }, tenStick).join("");
+      const onesHtml = Array.from({ length: ones }, () => `<span class="one-cube" aria-label="一个小方块"></span>`).join("");
+      return `<div class="blocks">${tensHtml}${onesHtml}<div class="group-label">${label}</div></div>`;
+    }
+
+    function apples(total, faded, label) {
+      return `<div>
+        <div class="apple-row">${Array.from({ length: total }, (_, index) => {
+          const cls = index < faded ? "apple faded" : "apple";
+          return `<span class="${cls}">${index < faded ? "拿" : ""}</span>`;
+        }).join("")}</div>
+        <p class="group-label">${label}</p>
+      </div>`;
+    }
+
+    function pizzas(fills, label) {
+      return `<div>
+        <div class="pizza-wrap">${fills.map(fill => `<div class="pizza" style="--fill:${fill}deg" aria-label="披萨分数图"></div>`).join("")}</div>
+        <p class="group-label">${label}</p>
+      </div>`;
+    }
+
+    function conceptVisual(tag, title) {
+      const labels = {
+        "小": ["对齐", "计算", "检查"],
+        "分": ["分母", "分子", "约分"],
+        "形": ["公式", "代入", "单位"],
+        "换": ["大单位", "进率", "小单位"],
+        "方": ["等式", "逆运算", "求 x"],
+        "用": ["条件", "关系", "问题"],
+        "百": ["百分数", "小数", "数量"],
+        "统": ["数据", "总和", "结果"],
+        "体": ["长", "宽", "高"]
+      };
+      const items = labels[tag] || ["读题", "方法", "答案"];
+      return `<div>
+        <div class="equation">${items.map((item, index) => `<span class="number-card${index === 1 ? " active" : ""}">${item}</span>`).join("<span>→</span>")}</div>
+        <p class="group-label">${title}</p>
+      </div>`;
+    }
+
+    function methodVisual(tag, short) {
+      if (tag === "形" || tag === "体") {
+        return `<div>
+          <div class="blocks">
+            <span class="number-card active">公式</span>
+            <span class="number-card">数值</span>
+            <span class="number-card answer">单位</span>
+            <div class="group-label">${short}</div>
+          </div>
+        </div>`;
+      }
+      if (tag === "分" || tag === "百") {
+        return pizzas([90, 180, 270], `${short}：先统一意义，再计算`);
+      }
+      if (tag === "方") {
+        return equation("等式两边", "→", "做同样运算", "x", [0, 3]);
+      }
+      return `<div>
+        <div class="equation">
+          <span class="number-card active">已知</span>
+          <span>→</span>
+          <span class="number-card">关系</span>
+          <span>→</span>
+          <span class="number-card answer">结果</span>
+        </div>
+        <p class="group-label">${short}</p>
+      </div>`;
+    }
+
+    function normalizeAnswer(value) {
+      return value
+        .trim()
+        .replace(/\s+/g, "")
+        .replace(/，/g, ".")
+        .replace(/。/g, ".")
+        .replace(/／/g, "/")
+        .replace(/厘米|平方厘米|立方厘米|千克|小时|元|页|人|米|克|升|毫升|平方米|公顷|km|cm|kg|mL|L|m²|cm²|cm³|m|g/g, "");
+    }
+
+    function isCorrectAnswer(problem, value) {
+      const normalized = normalizeAnswer(value);
+      const answers = [problem.answer, ...(problem.aliases || [])].map(normalizeAnswer);
+      if (answers.includes(normalized)) return true;
+      const numeric = Number(normalized);
+      const target = Number(normalizeAnswer(problem.answer));
+      return Number.isFinite(numeric) && Number.isFinite(target) && Math.abs(numeric - target) < 0.000001;
+    }
+
+    function renderProblemList() {
+      problemList.innerHTML = problems.map((problem, index) => `
+        <button class="problem" type="button" data-index="${index}" aria-current="${index === state.problem}">
+          <span class="badge">${problem.tag}</span>
+          <span>
+            <strong>${problem.title}</strong>
+            <span>${problem.short}</span>
+          </span>
+          <span aria-hidden="true">${state.completed.has(index) ? "✓" : "›"}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderStars() {
+      stars.innerHTML = `<span aria-label="完成进度">${state.completed.size}/${problems.length} ★</span>`;
+    }
+
+    function render() {
+      const problem = problems[state.problem];
+      const step = problem.steps[state.step];
+      const isAttempt = state.step === 0;
+      const isLast = state.step === problem.steps.length - 1;
+      const showAnswer = isAttempt || isLast;
+      problemTitle.textContent = problem.title;
+      problemIntro.textContent = problem.intro;
+      stepTitle.textContent = step.title;
+      stepText.textContent = step.text;
+      visual.innerHTML = step.visual();
+      prevBtn.disabled = state.step === 0;
+      answerBox.classList.toggle("show", showAnswer);
+      nextText.textContent = state.guided ? (isLast ? "提交答案" : "下一步") : "答错后看引导";
+      nextBtn.classList.toggle("done", isLast);
+      nextBtn.disabled = !state.guided || (isLast && !state.answerChecked);
+      if (showAnswer) {
+        if (state.answerChecked) {
+          answerInput.value = problem.answer;
+          answerFeedback.textContent = "答对了！现在可以提交这题。";
+          answerFeedback.className = "answer-feedback good";
+          nextText.textContent = "完成这题";
+        } else {
+          answerInput.value = "";
+          answerFeedback.textContent = "请先自己算一算，再输入答案。";
+          answerFeedback.className = "answer-feedback";
+        }
+        setTimeout(() => answerInput.focus(), 0);
+      }
+
+      miniSteps.innerHTML = problem.steps.map((item, index) => `
+        <li class="${index === state.step ? "current" : ""}">
+          <span class="dot">${index + 1}</span>
+          <span>${index > 0 && !state.guided ? "答错后显示" : item.title}</span>
+        </li>
+      `).join("");
+
+      progress.innerHTML = problem.steps.map((item, index) => `
+        <button type="button" data-step="${index}" aria-label="第 ${index + 1} 步" aria-current="${index === state.step}" ${index > 0 && !state.guided ? "disabled" : ""}></button>
+      `).join("");
+
+      renderProblemList();
+      renderStars();
+      maybeSpeak(`${step.title}。${step.text}`);
+    }
+
+    function maybeSpeak(text) {
+      if (!state.speaking || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "zh-CN";
+      utterance.rate = .9;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function nextStep() {
+      const problem = problems[state.problem];
+      if (!state.guided && !state.answerChecked) return;
+      if (state.answerChecked) {
+        state.completed.add(state.problem);
+        celebrateText.textContent = `${problem.title} 的答案是 ${problem.answer}。你已经完成 ${state.completed.size} 题啦。`;
+        celebrate.classList.add("show");
+        render();
+        return;
+      }
+      if (state.step < problem.steps.length - 1) {
+        state.step += 1;
+        state.answerChecked = false;
+        render();
+        return;
+      }
+    }
+
+    function chooseProblem(index) {
+      state.problem = index;
+      state.step = 0;
+      state.answerChecked = false;
+      state.guided = false;
+      render();
+    }
+
+    function checkAnswer() {
+      const problem = problems[state.problem];
+      if (isCorrectAnswer(problem, answerInput.value)) {
+        state.answerChecked = true;
+        answerFeedback.textContent = "答对了！现在可以提交这题。";
+        answerFeedback.className = "answer-feedback good";
+        nextBtn.disabled = false;
+        nextText.textContent = "完成这题";
+        return true;
+      }
+      state.answerChecked = false;
+      state.guided = true;
+      if (state.step === 0) state.step = 1;
+      answerFeedback.textContent = "再想一想：可以回看上面的分步计算。";
+      answerFeedback.className = "answer-feedback try";
+      nextBtn.disabled = false;
+      render();
+      return false;
+    }
+
+    function stopCamera() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach(track => track.stop());
+      }
+      state.cameraStream = null;
+      state.cameraOpen = false;
+      cameraVideo.srcObject = null;
+      cameraPanel.classList.remove("open");
+      cameraBtn.setAttribute("aria-pressed", "false");
+      cameraBtn.classList.remove("danger");
+      cameraPlaceholder.style.display = "";
+      cameraStatus.textContent = "摄像头已关闭。";
+    }
+
+    async function openCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        cameraPanel.classList.add("open");
+        cameraStatus.textContent = "当前浏览器不支持直接打开摄像头。";
+        return;
+      }
+
+      cameraPanel.classList.add("open");
+      cameraStatus.textContent = "等待浏览器权限确认...";
+
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach(track => track.stop());
+      }
+
+      try {
+        const constraints = {
+          video: {
+            facingMode: { ideal: state.cameraFacing },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        };
+        state.cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+        cameraVideo.srcObject = state.cameraStream;
+        state.cameraOpen = true;
+        cameraBtn.setAttribute("aria-pressed", "true");
+        cameraBtn.classList.add("danger");
+        cameraPlaceholder.style.display = "none";
+        cameraStatus.textContent = state.cameraFacing === "environment" ? "后置摄像头已打开。" : "前置摄像头已打开。";
+      } catch (error) {
+        state.cameraStream = null;
+        state.cameraOpen = false;
+        cameraBtn.setAttribute("aria-pressed", "false");
+        cameraBtn.classList.remove("danger");
+        cameraPlaceholder.style.display = "";
+        cameraStatus.textContent = "没有打开摄像头。请检查浏览器权限，或在手机浏览器中使用 HTTPS/本地预览。";
+      }
+    }
+
+    problemList.addEventListener("click", event => {
+      const button = event.target.closest("[data-index]");
+      if (!button) return;
+      chooseProblem(Number(button.dataset.index));
+    });
+
+    progress.addEventListener("click", event => {
+      const button = event.target.closest("[data-step]");
+      if (!button) return;
+      state.step = Number(button.dataset.step);
+      state.answerChecked = false;
+      render();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (state.step > 0) {
+        state.step -= 1;
+        state.answerChecked = false;
+        render();
+      }
+    });
+
+    nextBtn.addEventListener("click", nextStep);
+    document.querySelector("#visual").addEventListener("click", nextStep);
+
+    closeCelebrate.addEventListener("click", () => {
+      celebrate.classList.remove("show");
+      const nextProblem = problems.findIndex((_, index) => !state.completed.has(index));
+      chooseProblem(nextProblem === -1 ? 0 : nextProblem);
+    });
+
+    speakBtn.addEventListener("click", () => {
+      state.speaking = !state.speaking;
+      speakBtn.setAttribute("aria-pressed", String(state.speaking));
+      if (!state.speaking && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (state.speaking) render();
+    });
+
+    cameraBtn.addEventListener("click", () => {
+      if (state.cameraOpen) {
+        stopCamera();
+      } else {
+        openCamera();
+      }
+    });
+
+    switchCameraBtn.addEventListener("click", () => {
+      state.cameraFacing = state.cameraFacing === "environment" ? "user" : "environment";
+      openCamera();
+    });
+
+    closeCameraBtn.addEventListener("click", stopCamera);
+
+    window.addEventListener("pagehide", stopCamera);
+
+    resizeHandle.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      resizeHandle.setPointerCapture(event.pointerId);
+      document.body.style.userSelect = "none";
+    });
+
+    resizeHandle.addEventListener("pointermove", event => {
+      if (!resizeHandle.hasPointerCapture(event.pointerId)) return;
+      const body = document.querySelector(".stage-body");
+      const rect = body.getBoundingClientRect();
+      const width = Math.round(rect.right - event.clientX - 24);
+      const min = 320;
+      const max = Math.max(360, Math.round(rect.width * .58));
+      const nextWidth = Math.min(Math.max(width, min), max);
+      body.style.setProperty("--hint-width", `${nextWidth}px`);
+    });
+
+    resizeHandle.addEventListener("pointerup", event => {
+      if (resizeHandle.hasPointerCapture(event.pointerId)) resizeHandle.releasePointerCapture(event.pointerId);
+      document.body.style.userSelect = "";
+    });
+
+    answerBox.addEventListener("submit", event => {
+      event.preventDefault();
+      checkAnswer();
+    });
+
+    window.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight" || event.key === " ") {
+        if (document.activeElement === answerInput) return;
+        event.preventDefault();
+        nextStep();
+      }
+      if (event.key === "ArrowLeft" && state.step > 0) {
+        event.preventDefault();
+        state.step -= 1;
+        render();
+      }
+      if (event.key === "Escape") celebrate.classList.remove("show");
+    });
+
+    render();
+  </script>
+</body>
+</html>
